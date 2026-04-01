@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="slides-format" content="viewport">
+    <title>SPEEDA AI Agent – 営業現場の価値 2枚組</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+
+    <style type="text/tailwindcss">
+        @theme {
+            --color-bg: #fafafa;
+            --color-bg-deep: #f0f0f5;
+            --color-surface: #f0f0f5;
+            --color-text: #0f172a;
+            --color-text-secondary: #374151;
+            --color-text-muted: #6b7280;
+            --color-accent-1: #E8175D;
+            --color-accent-2: #FF6FA8;
+            --color-accent-3: #7C3AED;
+            --color-accent-4: #06B6D4;
+            --color-glass-bg: rgba(255,255,255,0.85);
+            --color-glass-border: rgba(0,0,0,0.08);
+            --color-vignette: rgba(0,0,0,0.04);
+            --font-display: "Noto Sans JP", sans-serif;
+            --font-body: "Noto Sans JP", sans-serif;
+        }
+    </style>
+
+    <style>
+        :root { --color-bg: #fafafa; --color-text: #0f172a; --glow-color-rgb: 232,23,93; }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { background: var(--color-bg); font-family: "Noto Sans JP", sans-serif; color: var(--color-text); overflow: hidden; height: 100vh; width: 100vw; }
+
+        /* ── Deck ── */
+        .deck { width: 100vw; height: 100vh; position: relative; }
+        .slide { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--color-bg); display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; transform: scale(0.97); transition: opacity 0.6s ease, transform 0.6s ease; pointer-events: none; overflow: hidden; }
+        .slide.active { opacity: 1; transform: scale(1); pointer-events: all; }
+        .slide > .content { position: relative; z-index: 2; width: 100%; max-width: 1200px; padding: clamp(1.2rem, 3vw, 2.8rem); }
+
+        /* ── Nav ── */
+        .nav-controls { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; z-index: 100; background: rgba(255,255,255,0.9); backdrop-filter: blur(10px); padding: 8px 20px; border-radius: 40px; border: 1px solid rgba(0,0,0,0.08); box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        .nav-btn { width: 36px; height: 36px; border: none; background: rgba(232,23,93,0.08); color: #E8175D; border-radius: 50%; font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s; }
+        .nav-btn:hover { background: rgba(232,23,93,0.18); }
+        .slide-dots { display: flex; gap: 8px; }
+        .dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(0,0,0,0.15); cursor: pointer; transition: background 0.3s, transform 0.3s; }
+        .dot.active { background: #E8175D; transform: scale(1.3); }
+        .slide-counter { font-size: 0.75rem; color: #9ca3af; min-width: 36px; text-align: center; }
+        .slide-label { font-size: 0.68rem; color: #9ca3af; letter-spacing: 0.06em; font-weight: 600; }
+
+        /* ── Background ── */
+        .gradient-mesh { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+        .blob { position: absolute; border-radius: 50%; filter: blur(80px); animation: float-slow 14s ease-in-out infinite; }
+        .blob:nth-child(2) { animation: float-drift 18s ease-in-out infinite; }
+        .blob:nth-child(3) { animation: float-slow 22s ease-in-out infinite reverse; }
+        .blob:nth-child(4) { animation: float-drift 16s ease-in-out infinite reverse; }
+        @keyframes float-slow { 0%{transform:translate(0,0) scale(1)} 33%{transform:translate(50px,-40px) scale(1.1)} 66%{transform:translate(-30px,30px) scale(0.92)} 100%{transform:translate(0,0) scale(1)} }
+        @keyframes float-drift { 0%{transform:translate(0,0) scale(1)} 50%{transform:translate(-60px,-50px) scale(1.12)} 100%{transform:translate(0,0) scale(1)} }
+        .slide::before { content:''; position:absolute; inset:0; z-index:1; pointer-events:none; background:radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,0.05) 100%); }
+
+        /* ── Reveal ── */
+        .reveal { opacity: 0; transform: translateY(16px); }
+        @keyframes fade-up { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+        /* ── Mouse spotlight ── */
+        #spotlight { position:fixed; inset:0; z-index:50; pointer-events:none; }
+
+        /* ════════════════ SLIDE 1 STYLES ════════════════ */
+        .tag-pill { display:inline-flex; align-items:center; gap:0.4rem; background:rgba(232,23,93,0.10); border:1px solid rgba(232,23,93,0.28); border-radius:999px; padding:0.22rem 0.85rem; font-size:clamp(0.62rem,0.9vw,0.74rem); color:#E8175D; letter-spacing:0.06em; text-transform:uppercase; font-weight:700; }
+        .main-title { font-size:clamp(1.35rem,2.8vw,2rem); font-weight:900; line-height:1.25; background:linear-gradient(135deg,#1e1e2e 0%,#E8175D 55%,#FF6FA8 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+        .sub-title { font-size:clamp(0.66rem,1vw,0.82rem); color:#6b7280; font-weight:400; }
+        .stats-row { display:grid; grid-template-columns:1fr 1fr; gap:clamp(0.7rem,1.4vw,1.1rem); }
+        .stat-card { background:linear-gradient(135deg,rgba(232,23,93,0.07) 0%,rgba(124,58,237,0.04) 100%); border:1px solid rgba(232,23,93,0.18); border-radius:14px; padding:clamp(0.85rem,1.8vw,1.3rem) clamp(1rem,2vw,1.5rem); display:flex; align-items:center; gap:clamp(0.7rem,1.4vw,1.1rem); position:relative; overflow:hidden; box-shadow:0 2px 12px rgba(232,23,93,0.06); }
+        .stat-card::before { content:''; position:absolute; top:0; left:0; width:4px; height:100%; background:linear-gradient(180deg,#E8175D,#7C3AED); border-radius:4px 0 0 4px; }
+        .stat-number { font-size:clamp(1.9rem,3.8vw,2.8rem); font-weight:900; line-height:1; background:linear-gradient(135deg,#E8175D,#FF6FA8); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+        .stat-label { font-size:clamp(0.66rem,0.95vw,0.79rem); color:#374151; font-weight:500; line-height:1.4; margin-top:0.2rem; }
+        .stat-company { font-size:clamp(0.58rem,0.8vw,0.68rem); color:#E8175D; font-weight:700; margin-top:0.25rem; }
+        .benefits-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:clamp(0.55rem,1.1vw,0.9rem); }
+        .benefit-card { background:rgba(255,255,255,0.92); border:1px solid rgba(0,0,0,0.07); border-radius:13px; padding:clamp(0.8rem,1.4vw,1.1rem); display:flex; flex-direction:column; gap:0.45rem; box-shadow:0 2px 10px rgba(0,0,0,0.05); transition:transform 0.3s,border-color 0.3s,box-shadow 0.3s; }
+        .benefit-card:hover { transform:translateY(-4px); border-color:rgba(232,23,93,0.28); box-shadow:0 8px 24px rgba(232,23,93,0.10); }
+        .benefit-icon { font-size:clamp(1.3rem,1.9vw,1.7rem); line-height:1; }
+        .benefit-title { font-size:clamp(0.68rem,1vw,0.84rem); font-weight:700; color:#0f172a; line-height:1.35; }
+        .benefit-desc { font-size:clamp(0.6rem,0.85vw,0.73rem); color:#4b5563; line-height:1.6; font-weight:400; }
+        .benefit-tag { display:inline-block; background:rgba(6,182,212,0.10); border:1px solid rgba(6,182,212,0.22); border-radius:999px; padding:0.13rem 0.5rem; font-size:clamp(0.52rem,0.75vw,0.62rem); color:#0891B2; font-weight:600; margin-top:auto; width:fit-content; }
+        .quote-bar { background:rgba(255,255,255,0.92); border:1px solid rgba(0,0,0,0.07); border-radius:11px; padding:clamp(0.65rem,1.1vw,0.95rem) clamp(0.9rem,1.8vw,1.3rem); display:flex; align-items:flex-start; gap:0.85rem; box-shadow:0 2px 8px rgba(0,0,0,0.04); }
+        .footer-bar { display:flex; align-items:center; justify-content:space-between; }
+        .company-pill { background:rgba(255,255,255,0.92); border:1px solid rgba(0,0,0,0.09); border-radius:8px; padding:0.28rem 0.75rem; font-size:clamp(0.56rem,0.82vw,0.68rem); color:#1e293b; font-weight:600; }
+        .product-name { font-size:clamp(0.68rem,0.95vw,0.8rem); font-weight:900; background:linear-gradient(135deg,#E8175D,#FF6FA8); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+
+        /* ════════════════ SLIDE 2 STYLES ════════════════ */
+        .s2-title { font-size:clamp(1.3rem,2.6vw,1.9rem); font-weight:900; line-height:1.25; background:linear-gradient(135deg,#1e1e2e 0%,#7C3AED 50%,#E8175D 100%); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+        .s2-subtitle { font-size:clamp(0.64rem,0.95vw,0.8rem); color:#6b7280; }
+        .s2-main-grid { display:grid; grid-template-columns:1fr 1fr; gap:clamp(0.8rem,1.6vw,1.3rem); }
+        /* Left: 3-step flow */
+        .step-flow { display:flex; flex-direction:column; gap:0; }
+        .step-item { display:flex; gap:0.9rem; align-items:stretch; }
+        .step-left { display:flex; flex-direction:column; align-items:center; width:72px; flex-shrink:0; }
+        .step-badge { background:linear-gradient(135deg,#E8175D,#FF6FA8); color:#fff; font-weight:900; font-size:clamp(0.62rem,0.9vw,0.75rem); padding:0.3rem 0.7rem; border-radius:8px; white-space:nowrap; box-shadow:0 2px 8px rgba(232,23,93,0.22); text-align:center; width:100%; }
+        .step-line { width:2px; flex:1; background:linear-gradient(180deg,#E8175D,rgba(232,23,93,0.15)); margin-top:0; min-height:clamp(16px,2.5vh,28px); }
+        .step-content { flex:1; background:rgba(255,255,255,0.90); border:1px solid rgba(0,0,0,0.07); border-radius:11px; padding:clamp(0.65rem,1.2vw,1rem); box-shadow:0 2px 8px rgba(0,0,0,0.04); margin-bottom:clamp(0.4rem,0.8vh,0.7rem); align-self:flex-start; }
+        .step-content-title { font-size:clamp(0.64rem,0.92vw,0.78rem); font-weight:700; color:#0f172a; margin-bottom:0.25rem; }
+        .step-content-desc { font-size:clamp(0.58rem,0.82vw,0.7rem); color:#4b5563; line-height:1.6; }
+        .step-content-tag { display:inline-block; background:rgba(232,23,93,0.08); border:1px solid rgba(232,23,93,0.18); border-radius:999px; padding:0.1rem 0.5rem; font-size:clamp(0.5rem,0.7vw,0.6rem); color:#E8175D; font-weight:600; margin-top:0.3rem; width:fit-content; }
+        /* Right: contrast + quote */
+        .right-col { display:flex; flex-direction:column; gap:clamp(0.65rem,1.2vw,1rem); }
+        .contrast-card { background:rgba(255,255,255,0.92); border:1px solid rgba(0,0,0,0.07); border-radius:13px; padding:clamp(0.75rem,1.3vw,1.1rem); box-shadow:0 2px 10px rgba(0,0,0,0.05); }
+        .contrast-label { font-size:clamp(0.58rem,0.82vw,0.7rem); font-weight:700; letter-spacing:0.05em; text-transform:uppercase; margin-bottom:0.5rem; }
+        .contrast-row { display:grid; grid-template-columns:1fr auto 1fr; gap:0.5rem; align-items:center; }
+        .contrast-cell { border-radius:8px; padding:clamp(0.5rem,0.9vw,0.75rem); }
+        .contrast-cell-bad { background:rgba(107,114,128,0.08); border:1px solid rgba(107,114,128,0.15); }
+        .contrast-cell-good { background:rgba(232,23,93,0.07); border:1px solid rgba(232,23,93,0.18); }
+        .contrast-cell-label { font-size:clamp(0.56rem,0.78vw,0.67rem); font-weight:700; margin-bottom:0.25rem; }
+        .contrast-cell-text { font-size:clamp(0.54rem,0.75vw,0.64rem); color:#374151; line-height:1.55; }
+        .contrast-arrow { font-size:1rem; color:#E8175D; font-weight:900; text-align:center; }
+        .mitsubishi-quote { background:linear-gradient(135deg,rgba(124,58,237,0.06) 0%,rgba(232,23,93,0.05) 100%); border:1px solid rgba(124,58,237,0.18); border-left:4px solid #7C3AED; border-radius:11px; padding:clamp(0.75rem,1.3vw,1.1rem); }
+        .quote-company { display:inline-flex; align-items:center; gap:0.4rem; background:rgba(124,58,237,0.10); border:1px solid rgba(124,58,237,0.22); border-radius:999px; padding:0.18rem 0.6rem; font-size:clamp(0.54rem,0.75vw,0.65rem); color:#7C3AED; font-weight:700; margin-bottom:0.5rem; }
+        .quote-main { font-size:clamp(0.62rem,0.9vw,0.76rem); color:#1e293b; line-height:1.7; font-style:italic; }
+        .quote-insight { font-size:clamp(0.58rem,0.82vw,0.7rem); color:#E8175D; font-weight:700; margin-top:0.5rem; display:flex; align-items:flex-start; gap:0.35rem; }
+        .s2-footer { display:flex; align-items:center; justify-content:space-between; padding-top:0.1rem; border-top:1px solid rgba(0,0,0,0.06); margin-top:0.2rem; }
+        .s2-note { font-size:clamp(0.52rem,0.73vw,0.63rem); color:#9ca3af; }
+
+        /* ── Particle canvas ── */
+        canvas.particle-canvas { position:absolute; inset:0; z-index:1; pointer-events:none; }
+
+        @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.6;transform:scale(1.4)} }
+    </style>
+</head>
+<body>
+
+<div id="spotlight"></div>
+
+<div class="deck">
+
+    <!-- ════════════ SLIDE 1: ベネフィット（表） ════════════ -->
+    <div class="slide active" data-slide="1">
+        <div class="gradient-mesh">
+            <div class="blob" style="width:480px;height:480px;top:-110px;right:-70px;background:#E8175D;opacity:0.07;"></div>
+            <div class="blob" style="width:320px;height:320px;bottom:-70px;left:-50px;background:#7C3AED;opacity:0.06;"></div>
+            <div class="blob" style="width:220px;height:220px;top:42%;left:18%;background:#06B6D4;opacity:0.04;"></div>
+            <div class="blob" style="width:180px;height:180px;bottom:18%;right:14%;background:#E8175D;opacity:0.04;"></div>
+        </div>
+        <canvas class="particle-canvas" id="p1"></canvas>
+
+        <div class="content" style="display:flex;flex-direction:column;gap:clamp(0.75rem,1.4vh,1.3rem);">
+
+            <!-- header -->
+            <div class="reveal">
+                <span class="tag-pill">🤖 Speeda AI Agent × 営業現場　実践事例レポート</span>
+                <h1 class="main-title" style="margin-top:0.4rem;">AIが変える法人営業の最前線<br>仮説検証の高速化と商談品質の向上</h1>
+                <p class="sub-title" style="margin-top:0.2rem;">日立製作所・富士通が実証した、Speeda AI Agent による営業プロセス変革</p>
+            </div>
+
+            <!-- stats -->
+            <div class="stats-row reveal">
+                <div class="stat-card">
+                    <div style="font-size:clamp(1.5rem,2.2vw,2rem);flex-shrink:0;">⚡</div>
+                    <div>
+                        <div class="stat-number">50<span style="font-size:55%;font-weight:700;-webkit-text-fill-color:#FF6FA8;">%削減</span></div>
+                        <div class="stat-label">アプローチプラン策定時間</div>
+                        <div class="stat-company">── 富士通株式会社</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div style="font-size:clamp(1.5rem,2.2vw,2rem);flex-shrink:0;">📈</div>
+                    <div>
+                        <div class="stat-number">127<span style="font-size:55%;font-weight:700;-webkit-text-fill-color:#FF6FA8;">%</span></div>
+                        <div class="stat-label">受注貢献　対前年比</div>
+                        <div class="stat-company">── 株式会社日立製作所</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- benefits -->
+            <div class="benefits-grid reveal">
+                <div class="benefit-card">
+                    <div class="benefit-icon">🔄</div>
+                    <div class="benefit-title">仮説検証サイクルの高速化</div>
+                    <div class="benefit-desc">AIで高速に仮説を立案し、提案を通じて素早く検証・ピボット。1案件あたりの「試行回数」が飛躍的に増加。</div>
+                    <span class="benefit-tag">スピード</span>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">💬</div>
+                    <div class="benefit-title">商談品質の向上<br>（顧客対話の促進）</div>
+                    <div class="benefit-desc">公開情報を整理したディスカッションペーパーを事前準備。一方的な提案から「顧客が語る商談」へと転換。</div>
+                    <span class="benefit-tag">商談品質</span>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">🔍</div>
+                    <div class="benefit-title">顧客理解の深化・高速化</div>
+                    <div class="benefit-desc">企業の経営課題・事業部門別課題を公開情報から即座に整理。リサーチ業務の属人化を解消し、チーム全体の底上げ。</div>
+                    <span class="benefit-tag">情報収集</span>
+                </div>
+                <div class="benefit-card">
+                    <div class="benefit-icon">🎯</div>
+                    <div class="benefit-title">戦略的アカウント開拓の強化</div>
+                    <div class="benefit-desc">「既存新規」部署の課題・組織情報を把握し、ターゲット精度を向上。営業×マーケ一体のABM推進を加速。</div>
+                    <span class="benefit-tag">アカウント戦略</span>
+                </div>
+            </div>
+
+            <!-- quote -->
+            <div class="quote-bar reveal">
+                <div style="font-size:1rem;color:#E8175D;flex-shrink:0;margin-top:2px;">❝</div>
+                <div>
+                    <div style="font-size:clamp(0.62rem,0.9vw,0.75rem);color:#374151;line-height:1.65;font-style:italic;">「プロダクトが一時使えないと聞いたとき、チームで『どうしよう』とざわついたほど、業務に欠かせないツールになっている」</div>
+                    <div style="font-size:clamp(0.56rem,0.78vw,0.66rem);color:#9ca3af;margin-top:0.2rem;">── 加瀬奈月 氏（株式会社日立製作所 デマンドジェネレーションセンタ 部長代理）/ Speeda Day 2025 より</div>
+                </div>
+            </div>
+
+            <!-- footer -->
+            <div class="footer-bar reveal">
+                <div style="display:flex;align-items:center;gap:0.7rem;flex-wrap:wrap;">
+                    <span style="font-size:clamp(0.58rem,0.82vw,0.68rem);color:#9ca3af;font-weight:500;">導入企業</span>
+                    <span class="company-pill">🏢 株式会社日立製作所</span>
+                    <span class="company-pill">🏢 富士通株式会社</span>
+                </div>
+                <div style="display:flex;align-items:center;gap:0.8rem;">
+                    <div style="font-size:clamp(0.54rem,0.76vw,0.63rem);color:#9ca3af;text-align:right;line-height:1.5;">Speeda Day 2025<br>「現場はどう変わる？AI×営業企画の最前線」</div>
+                    <div style="display:flex;align-items:center;gap:0.4rem;">
+                        <div style="width:7px;height:7px;border-radius:50%;background:#E8175D;animation:pulse 2s ease-in-out infinite;"></div>
+                        <span class="product-name">Speeda AI Agent</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div><!-- /slide1 -->
+
+
+    <!-- ════════════ SLIDE 2: なぜSPEEDAを信頼するのか（裏） ════════════ -->
+    <div class="slide" data-slide="2">
+        <div class="gradient-mesh">
+            <div class="blob" style="width:450px;height:450px;top:-100px;left:-80px;background:#7C3AED;opacity:0.07;"></div>
+            <div class="blob" style="width:300px;height:300px;bottom:-60px;right:-50px;background:#E8175D;opacity:0.06;"></div>
+            <div class="blob" style="width:200px;height:200px;top:40%;right:20%;background:#7C3AED;opacity:0.04;"></div>
+        </div>
+        <canvas class="particle-canvas" id="p2"></canvas>
+
+        <div class="content" style="display:flex;flex-direction:column;gap:clamp(0.7rem,1.3vh,1.1rem);">
+
+            <!-- header -->
+            <div class="reveal">
+                <span class="tag-pill" style="background:rgba(124,58,237,0.10);border-color:rgba(124,58,237,0.28);color:#7C3AED;">🔐 なぜSpeeda AI Agentは信頼できるのか</span>
+                <h1 class="s2-title" style="margin-top:0.4rem;">with AI時代に於ける「表層的な理解」を防ぐ設計</h1>
+                <p class="s2-subtitle" style="margin-top:0.2rem;">専門家監修データ × AIの推論力により、因果関係を正しく構造化したインサイトを提供</p>
+            </div>
+
+            <!-- main 2-col grid -->
+            <div class="s2-main-grid reveal">
+
+                <!-- LEFT: 3-step flow -->
+                <div>
+                    <div style="font-size:clamp(0.62rem,0.88vw,0.74rem);font-weight:700;color:#9ca3af;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:0.7rem;">ワンストップで担う3つのプロセス</div>
+                    <div class="step-flow">
+                        <div class="step-item">
+                            <div class="step-left">
+                                <div class="step-badge">基礎理解</div>
+                                <div class="step-line"></div>
+                            </div>
+                            <div class="step-content">
+                                <div class="step-content-title">🏢 会社の動き・状態をつかむ</div>
+                                <div class="step-content-desc">大事にしていることは何か？業績は好調か？どこに集中投資していそうか？<br>公開情報からAIが即座に構造化。</div>
+                                <span class="step-content-tag">アウトプットの迅速な出力</span>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-left">
+                                <div class="step-badge">接合点整理</div>
+                                <div class="step-line"></div>
+                            </div>
+                            <div class="step-content">
+                                <div class="step-content-title">🔗 課題とソリューションの接点を見つける</div>
+                                <div class="step-content-desc">どのような重点テーマ（課題想定）があり、我々のソリューションはどこにはまりそうか？<br>仮説ドリブンな提案設計を支援。</div>
+                                <span class="step-content-tag">背景にある事実の構造的な理解</span>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-left">
+                                <div class="step-badge">深堀り</div>
+                                <!-- no line on last item -->
+                            </div>
+                            <div class="step-content">
+                                <div class="step-content-title">🔍 顧客の活動・ヒントを探る</div>
+                                <div class="step-content-desc">出てきた課題に対して、お客様はどのような活動をされているか。ディスカッションペーパーとして商談前に準備。</div>
+                                <span class="step-content-tag">顧客が語る商談へ</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RIGHT: contrast + Mitsubishi quote -->
+                <div class="right-col">
+                    <!-- Contrast: 汎用LLM vs SPEEDA AI -->
+                    <div class="contrast-card">
+                        <div class="contrast-label" style="color:#6b7280;">汎用LLM との根本的な差</div>
+                        <div class="contrast-row">
+                            <div class="contrast-cell contrast-cell-bad">
+                                <div class="contrast-cell-label" style="color:#6b7280;">🤖 汎用LLM ＋ 一般データ</div>
+                                <div class="contrast-cell-text">「語られやすいナラティブ」を再生成。<br>世俗的バイアスに引っ張られた<br><strong style="color:#6b7280;">相関の羅列</strong>にとどまる。</div>
+                            </div>
+                            <div class="contrast-arrow">→</div>
+                            <div class="contrast-cell contrast-cell-good">
+                                <div class="contrast-cell-label" style="color:#E8175D;">✅ Speeda AI Agent</div>
+                                <div class="contrast-cell-text">専門家監修データをソースに。<br>事象の裏側にある<br><strong style="color:#E8175D;">真の因果関係</strong>を構造化。</div>
+                            </div>
+                        </div>
+                        <div style="margin-top:0.6rem;padding:0.5rem 0.7rem;background:rgba(232,23,93,0.05);border-radius:8px;border-left:3px solid #E8175D;">
+                            <div style="font-size:clamp(0.56rem,0.78vw,0.67rem);color:#374151;line-height:1.6;"><span style="font-weight:700;color:#E8175D;">例（介護業界）：</span> 「不人気→採用難→人手不足」ではなく、「採用数は伸びているが<strong>需要の爆発的増加が上回っている</strong>」という真の需給ギャップを特定。初期仮説の質が商談・事業開発の成否を左右する。</div>
+                        </div>
+                    </div>
+
+                    <!-- Mitsubishi Electric quote -->
+                    <div class="mitsubishi-quote">
+                        <span class="quote-company">🏭 三菱電機株式会社</span>
+                        <div class="quote-main">「汎用LLMは"よく言われていること"を整理してくれる。でもSPEEDAのデータを使うと、その裏側にある事実の構造が見えてくる。<br>新規事業において、この『文脈の読み違え』は致命的。<strong>背景の整合性が取れた、筋の良い仮説</strong>を初期段階で出せることが、他のAIツールとの決定的な差です。」</div>
+                        <div class="quote-insight">
+                            <span>💡</span>
+                            <span>SPEEDAをAIのソースにすることで「文脈の整合性（Contextual Consistency）」を担保できる</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- footer -->
+            <div class="s2-footer reveal">
+                <div class="s2-note"></div>
+                <div style="display:flex;align-items:center;gap:0.4rem;">
+                    <div style="width:7px;height:7px;border-radius:50%;background:#7C3AED;animation:pulse 2s ease-in-out infinite;"></div>
+                    <span style="font-size:clamp(0.68rem,0.95vw,0.8rem);font-weight:900;background:linear-gradient(135deg,#7C3AED,#E8175D);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Speeda AI Agent</span>
+                </div>
+            </div>
+
+        </div>
+    </div><!-- /slide2 -->
+
+</div><!-- /deck -->
+
+<!-- Navigation -->
+<div class="nav-controls">
+    <button class="nav-btn" onclick="changeSlide(-1)">&#8249;</button>
+    <div class="slide-dots" id="dots"></div>
+    <button class="nav-btn" onclick="changeSlide(1)">&#8250;</button>
+    <span class="slide-counter" id="counter">1 / 2</span>
+    <span class="slide-label" id="slide-label">表：ベネフィット</span>
+</div>
+
+<script>
+    /* ── Deck navigation ── */
+    let current = 1;
+    const total = 2;
+    const labels = ["表：ベネフィット", "裏：信頼の根拠"];
+    const dotsEl = document.getElementById("dots");
+    const counterEl = document.getElementById("counter");
+    const labelEl = document.getElementById("slide-label");
+
+    for (let i = 1; i <= total; i++) {
+        const d = document.createElement("div");
+        d.className = "dot" + (i === 1 ? " active" : "");
+        d.onclick = () => goToSlide(i);
+        dotsEl.appendChild(d);
+    }
+
+    function goToSlide(n) {
+        document.querySelector(".slide.active").classList.remove("active");
+        const next = document.querySelector(`.slide[data-slide="${n}"]`);
+        next.classList.add("active");
+        animateSlide(next);
+        current = n;
+        document.querySelectorAll(".dot").forEach((d, i) => d.classList.toggle("active", i + 1 === n));
+        counterEl.textContent = n + " / " + total;
+        labelEl.textContent = labels[n - 1];
+    }
+    function changeSlide(dir) {
+        let n = current + dir;
+        if (n < 1) n = total;
+        if (n > total) n = 1;
+        goToSlide(n);
+    }
+    document.addEventListener("keydown", e => {
+        if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); changeSlide(1); }
+        if (e.key === "ArrowLeft") { e.preventDefault(); changeSlide(-1); }
+    });
+    let tx = 0;
+    document.addEventListener("touchstart", e => tx = e.touches[0].clientX);
+    document.addEventListener("touchend", e => { if (Math.abs(tx - e.changedTouches[0].clientX) > 50) changeSlide(tx > e.changedTouches[0].clientX ? 1 : -1); });
+
+    /* ── Reveal animation ── */
+    function animateSlide(slide) {
+        slide.querySelectorAll(".reveal").forEach((el, i) => {
+            el.style.transition = "none";
+            el.style.opacity = "0";
+            el.style.transform = "translateY(16px)";
+            el.offsetHeight;
+            const delay = i * 0.09;
+            el.style.transition = `opacity 0.38s ease ${delay}s, transform 0.38s ease ${delay}s`;
+            el.style.opacity = "1";
+            el.style.transform = "translateY(0)";
+        });
+    }
+
+    /* ── Particles ── */
+    function initParticles(id, color) {
+        const c = document.getElementById(id);
+        if (!c) return;
+        const ctx = c.getContext("2d");
+        c.width = window.innerWidth; c.height = window.innerHeight;
+        const pts = Array.from({length: 30}, () => ({
+            x: Math.random() * c.width, y: Math.random() * c.height,
+            vx: (Math.random() - 0.5) * 0.25, vy: (Math.random() - 0.5) * 0.25,
+            r: Math.random() * 1.8 + 0.5, a: Math.random() * 0.2 + 0.06
+        }));
+        (function loop() {
+            ctx.clearRect(0, 0, c.width, c.height);
+            pts.forEach(p => {
+                p.x += p.vx; p.y += p.vy;
+                if (p.x < 0) p.x = c.width; if (p.x > c.width) p.x = 0;
+                if (p.y < 0) p.y = c.height; if (p.y > c.height) p.y = 0;
+                ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = color.replace("A", p.a.toFixed(2)); ctx.fill();
+            });
+            requestAnimationFrame(loop);
+        })();
+    }
+    initParticles("p1", "rgba(232,23,93,A)");
+    initParticles("p2", "rgba(124,58,237,A)");
+
+    /* ── Mouse spotlight ── */
+    document.addEventListener("mousemove", e => {
+        const c = current === 1 ? "232,23,93" : "124,58,237";
+        document.getElementById("spotlight").style.background =
+            `radial-gradient(500px circle at ${e.clientX}px ${e.clientY}px, rgba(${c},0.05), transparent 40%)`;
+    });
+
+    /* Init first slide */
+    animateSlide(document.querySelector(".slide.active"));
+</script>
+</body>
+</html>
